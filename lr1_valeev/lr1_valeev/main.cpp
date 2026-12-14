@@ -1,4 +1,4 @@
-
+﻿
 #include <iostream>
 #include <fstream>
 #include <unordered_map>
@@ -15,6 +15,7 @@ using namespace std;
 
 int main()
 {
+    filesystem::create_directories("Logs");
     string time = std::format("{:%d_%m_%Y %H_%M_%OS}", std::chrono::system_clock::now());
     ofstream logfile("Logs\\log_" + time + ".txt");
     redirect_output_wrapper cerr_out(cerr);
@@ -24,6 +25,7 @@ int main()
 
     unordered_map<int, Pipe> pipes;
     unordered_map<int, Station> css;
+    Connections connections;
 
     string str =
         "\nMenu\n"
@@ -36,14 +38,17 @@ int main()
         "7.Remove the compressor station\n"
         "8.Batch processing of pipes\n"
         "9.Batch processing of CS\n"
+        "10.Connect stations\n"
+        "11.Disconnect pipe\n"
+        "12.Topological sort\n"
         "0.Exit\n";
 
     while (true) {
         cout << str;
 
-        int action = proverka<int>(0, 9);
+        int action = proverka<int>(0, 12);
 
-        menu(action, pipes, css, logfile);
+        menu(action, pipes, css, connections, logfile);
 
         if (action == 0) {
             break;

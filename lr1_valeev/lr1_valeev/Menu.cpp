@@ -1,4 +1,4 @@
-#include "Menu.h"
+﻿#include "Menu.h"
 #include "Validation.h"
 #include "Comands.h"
 #include <cmath>
@@ -6,6 +6,7 @@
 void menu(int action,
     std::unordered_map<int, Pipe>& pipes,
     std::unordered_map<int, Station>& css,
+    Connections& connections,
     std::ofstream& logfile) {
     switch (action) {
     case 1: {
@@ -24,15 +25,16 @@ void menu(int action,
         else {
             output(pipes, "\nData output for the pipe:");
             output(css, "\nData output for the station:");
+            outputConnections(connections);
         }
         break;
     }
     case 4: {
-        saveData(pipes, css, logfile);
+        saveData(pipes, css, connections, logfile);
         break;
     }
     case 5: {
-        loadData(pipes, css, logfile);
+        loadData(pipes, css, connections, logfile);
         break;
     }
     case 6: {
@@ -75,9 +77,19 @@ void menu(int action,
             if (choice == 1)
                 massEditStations(css, found, logfile);
             else
-                massDelete(pipes, found, logfile);;
+                massDelete(css, found, logfile);
         }
         break;
     }
+    case 10:
+        connectStations(pipes, css, connections);
+        break;
+    case 11:
+        disconnectPipe(connections);
+        break;
+    case 12:
+        topologicalSort(connections);
+        break;
     }
+    cleanConnections(connections, pipes, css);
 }

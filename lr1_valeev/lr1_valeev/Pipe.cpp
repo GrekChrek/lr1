@@ -1,4 +1,4 @@
-#include "Pipe.h"
+﻿#include "Pipe.h"
 #include "Validation.h"
 #include <iostream>
 #include <fstream>
@@ -38,7 +38,11 @@ std::istream& operator>>(std::istream& in, Pipe& p)
 	cout << "length (double):";
 	p.length = proverka<double>(0, 10000);
 	cout << "diametr (int):";
-	p.diameter = proverka<int>(0, 10000);
+	do {
+		p.diameter = proverka<int>(1, 1400);
+		if (p.diameter != 500 && p.diameter != 700 && p.diameter != 1000 && p.diameter != 1400)
+			cout << "Use 500, 700, 1000 or 1400: ";
+	} while (p.diameter != 500 && p.diameter != 700 && p.diameter != 1000 && p.diameter != 1400);
 	cout << "Is the pipe working? (1 - yes, 0 - no): ";
 	p.status = proverka<int>(0, 1);
 	return in;
@@ -62,7 +66,8 @@ std::ifstream& operator>>(std::ifstream& inF, Pipe& p)
 	inF >> p.length;
 	inF >> p.diameter;
 	inF >> p.status;
-	Pipe::nextID = p.ID + 1;
+	if (inF && Pipe::nextID <= p.ID)
+		Pipe::nextID = p.ID + 1;
 	return inF;
 }
 
@@ -74,4 +79,20 @@ std::ofstream& operator<<(std::ofstream& outF, const Pipe& p)
 	outF << p.diameter << endl;
 	outF << p.status << endl;
 	return outF;
+}
+
+int Pipe::getDiameter() const
+{
+    return diameter;
+}
+
+void Pipe::inputForConnection(int d)
+{
+    std::cout << "Name: ";
+    std::cin >> std::ws;
+    name = proverka();
+    std::cout << "Length: ";
+    length = proverka<double>(0, 10000);
+    diameter = d;
+    status = true;
 }

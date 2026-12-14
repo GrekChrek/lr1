@@ -1,4 +1,4 @@
-#include "Station.h"
+﻿#include "Station.h"
 #include <iostream>
 #include "Validation.h"
 #include <fstream>
@@ -60,7 +60,8 @@ std::ifstream& operator>>(ifstream& inF, Station& cs) {
 	inF >> cs.totalShops;
 	inF >> cs.totalWorkingShops;
 	inF >> cs.classStation;
-	Station::NextId = cs.ID + 1;
+	if (inF && Station::NextId <= cs.ID)
+		Station::NextId = cs.ID + 1;
 	return inF;
 }
 

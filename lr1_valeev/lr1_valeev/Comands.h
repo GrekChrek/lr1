@@ -1,10 +1,11 @@
-#pragma once
+﻿#pragma once
 #include <unordered_map>
 #include "Pipe.h"
 #include "Station.h"
 #include "Validation.h"
 #include <string>
 #include <cmath>
+#include "Network.h"
 
 template<typename Item>
 void input(std::unordered_map<int, Item>& items) {
@@ -155,6 +156,7 @@ std::unordered_map<int, Station> distributionStations(
 void saveData(
     const std::unordered_map<int, Pipe>& pipes,
     const std::unordered_map<int, Station>& css,
+    const Connections& connections,
     std::ofstream& logfile)
 {
     std::string filename;
@@ -181,6 +183,9 @@ void saveData(
     for (const auto& item : css) {
         file << item.second;
     }
+    file << "CONNECTIONS\n" << connections.size() << '\n';
+    for (const auto& item : connections)
+        file << item.first << ' ' << item.second.first << ' ' << item.second.second << '\n';
     std::cout << "Data saved!\n";
     logfile <<  filename << '\n';
 }
@@ -209,8 +214,9 @@ bool loadContainer(
 }
 
 void loadData(
-    const std::unordered_map<int, Pipe>& pipes,
-    const std::unordered_map<int, Station>& css,
+    std::unordered_map<int, Pipe>& pipes,
+    std::unordered_map<int, Station>& css,
+    Connections& connections,
     std::ofstream& logfile)
 {
     std::string filename;
@@ -241,8 +247,29 @@ void loadData(
         return;
     }
 
-    const_cast<std::unordered_map<int, Pipe>&>(pipes).swap(newPipes);
-    const_cast<std::unordered_map<int, Station>&>(css).swap(newCss);
+    Connections newConnections;
+    file >> std::ws;
+    if (!file.eof()) {
+        size_t count;
+        if (!(file >> section >> count) || section != "CONNECTIONS") {
+            std::cout << "Error reading connections!\n";
+            return;
+        }
+        for (size_t i = 0; i < count; ++i) {
+            int id, from, to;
+            if (!(file >> id >> from >> to) ||
+                !newPipes.count(id) || !newCss.count(from) ||
+                !newCss.count(to) || from == to ||
+                !validDiameter(newPipes.at(id).getDiameter()) ||
+                !newConnections.emplace(id, std::make_pair(from, to)).second) {
+                std::cout << "Invalid connection!\n";
+                return;
+            }
+        }
+    }
+    pipes.swap(newPipes);
+    css.swap(newCss);
+    connections.swap(newConnections);
 
     std::cout << "Data loaded!\n";
     logfile << "Data loaded from: " << filename << '\n';
@@ -293,10 +320,10 @@ inline void massEditStations(
         << found.size() << '\n';
 }
 
-template<typename Item1, typename Item2>
+template<typename Item>
 void massDelete(
-    std::unordered_map<int, Item1>& items,
-    const std::unordered_map<int, Item2>& found,
+    std::unordered_map<int, Item>& items,
+    const std::unordered_map<int, Item>& found,
     std::ofstream& logfile)
 {
     for (auto& item : found)
